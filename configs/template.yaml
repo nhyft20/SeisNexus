@@ -1,0 +1,69 @@
+# SeisNexus project configuration template.
+# Suggested values come from the XN2006 Yogyakarta run (v1.1.5). Review every one for your region.
+# Velocity numbers below are PLACEHOLDERS for illustration only: supply your own 1-D model.
+project:
+  name: my_region
+  description: ""
+network: XX
+data:
+  waveform_source: local          # local | fdsn | local_then_fdsn
+  waveform_dir: data/mseed
+  station_metadata: data/metadata
+  fdsn: {client: GEOFON, channels: "HH?,BH?,EH?"}
+time:
+  start: "2024-01-01"
+  end: "2024-01-31"
+  test_day: null                  # null = auto-select
+  window_hours: 3.0
+  min_stations_for_test_day: 10
+reference_catalog:                # optional; enables delay calibration and validation
+  path: null
+  utc_offset_h: 0.0               # hours SUBTRACTED from catalog time to get UTC
+velocity_model:                   # depth = top of a constant-velocity layer (km)
+  path: null                      # CSV with columns depth,vp,vs; or use the lists below
+  depth: [0, 5, 10, 20, 30, 60]
+  vp: [5.6, 5.8, 6.2, 6.8, 7.8, 8.0]
+  vs: [3.2, 3.4, 3.6, 3.9, 4.5, 4.7]
+picking:
+  models: [[PhaseNet, instance], [PhaseNet, stead], [EQTransformer, original], [EQTransformer, instance]]
+  p_threshold: 0.15               # low on purpose: association and tiers do the filtering
+  s_threshold: 0.15
+  bandpass: null                  # e.g. [1.0, 40.0]; null = raw counts
+association:                      # PyOcto
+  vel_delta_km: 0.5
+  vel_xdist_km: 200.0             # must exceed the search-domain diagonal
+  vel_zdist_km: 80.0
+  tolerance_s: 1.0
+  time_before_s: 30.0
+  pick_match_tolerance_s: 1.5
+  n_picks: 6
+  n_p_picks: 3
+  n_s_picks: 3
+  n_p_and_s_picks: 3
+  zlim_km: [0.0, 30.0]
+  bbox_margin_deg: 0.25
+  min_interevent_time_s: 3.0
+validation:
+  match_tol_s: 5.0
+  spatial_flag_km: 15.0
+tiers:
+  min_picks: 8
+  min_psta: 3
+  max_rms_s: 0.6
+  max_azgap_deg: 250
+  min_mean_prob: 0.3
+consensus:                        # stage 04 defaults still to be copied from XN2006
+  min_models: null
+  tol_s: null
+  dh_km: null
+calibration:
+  min_picks: 15                   # a delay is usable only with this many picks ...
+  min_windows: 2                  # ... in at least this many calibration windows
+  windows: []                     # list of [start, end]
+station_qc:
+  exclude_stations: []            # e.g. ["XX.ABC"]
+  min_prob: {}                    # per-station probability floor, e.g. {"XX.ABC": 0.4}
+  time_corrections: {}            # station -> [[start, end, drop|shift, seconds], ...]
+runtime:
+  device: auto                    # auto | cpu | cuda
+  seed: 0

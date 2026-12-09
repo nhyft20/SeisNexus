@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.venv/
+data/
+outputs/
+# local only: DJKI package (identity documents), planning notes, tokens
+djki/
+OUTLINE.md
+githubtoken*.txt
+*.token

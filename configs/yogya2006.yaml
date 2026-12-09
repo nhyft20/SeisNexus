@@ -1,0 +1,76 @@
+# XN2006 Yogyakarta aftershock run expressed as a SeisNexus configuration.
+# Values copied from release v1.1.5 (00_setup_config.py and 06_full_run_freeze.py).
+# Lines marked TODO were not confirmed against the scripts yet.
+project:
+  name: xn2006_yogya
+  description: "Yogyakarta 2006 aftershocks, temporary network XN"
+network: XN
+data:
+  waveform_source: local
+  waveform_dir: data/mseed
+  station_metadata: data/metadata
+  fdsn: {client: GEOFON}
+time:
+  start: "2006-05-31"             # TODO confirm: taken from the station-correction windows, not from the 92-day run list
+  end: "2006-09-01"               # TODO confirm (same reason)
+  test_day: null
+  window_hours: 3.0
+  min_stations_for_test_day: 10
+reference_catalog:
+  path: yogya_reloc2006_ramdhanm.csv
+  utc_offset_h: 0.0
+velocity_model:                   # refined 1-D model (Ramdhan et al.; initial model Koulakov 2007); the loader drops depth < 0
+  depth: [-5, 0, 5, 10, 15, 20, 25, 30, 60, 90, 120, 170, 220, 300]
+  vp: [4.158, 5.625, 5.665, 5.770, 5.771, 5.772, 6.821, 6.832, 7.812, 7.858, 7.899, 8.048, 8.049, 8.480]
+  vs: [2.135, 2.947, 3.457, 3.458, 3.459, 3.681, 3.833, 3.851, 4.723, 4.724, 4.725, 4.737, 4.738, 4.888]
+picking:
+  models: [[PhaseNet, instance], [PhaseNet, stead], [EQTransformer, original], [EQTransformer, instance]]
+  p_threshold: 0.15
+  s_threshold: 0.15
+  bandpass: null
+association:
+  vel_delta_km: 0.5
+  vel_xdist_km: 200.0
+  vel_zdist_km: 80.0
+  tolerance_s: 1.0
+  time_before_s: 30.0
+  pick_match_tolerance_s: 1.5
+  n_picks: 6
+  n_p_picks: 3
+  n_s_picks: 3
+  n_p_and_s_picks: 3
+  zlim_km: [0.0, 30.0]
+  bbox_margin_deg: 0.25
+  min_interevent_time_s: 3.0
+validation:
+  match_tol_s: 5.0
+  spatial_flag_km: 15.0
+tiers:
+  min_picks: 8
+  min_psta: 3
+  max_rms_s: 0.6
+  max_azgap_deg: 250
+  min_mean_prob: 0.3
+consensus:
+  min_models: null                # TODO from 04_consensus_shuffle.py
+  tol_s: null
+  dh_km: null
+calibration:
+  min_picks: 15
+  min_windows: 2
+  windows:                        # TODO confirm role: found as a loop in 06_full_run_freeze.py
+    - ["2006-07-16", "2006-07-19"]
+    - ["2006-08-01", "2006-08-04"]
+station_qc:
+  exclude_stations: [XN.YOG, XN.PRA, XN.DES]
+  min_prob: {}
+  time_corrections:               # [start, end, drop|shift, seconds]
+    XN.NGL:
+      - ["2006-06-13T06:00:00", "2006-06-14T06:00:00", drop, 0.0]
+      - ["2006-06-14T06:00:00", "2006-09-01T00:00:00", shift, 1.0]
+    XN.BOG:
+      - ["2006-05-31T00:00:00", "2006-06-07T00:00:00", drop, 0.0]
+  # TODO: "XN.NGL S after 2006-06-14" is also excluded in the freeze notes (S picks only); no rule type for it yet
+runtime:
+  device: auto
+  seed: 0

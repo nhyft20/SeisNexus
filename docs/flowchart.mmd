@@ -1,0 +1,20 @@
+flowchart TD
+    A["INPUT: konfigurasi proyek (YAML)<br/>region, jaringan, stasiun, model kecepatan 1-D,<br/>rentang waktu, ambang batas"] --> B
+    B["M1 Inventaris data dan QC<br/>waveform, metadata stasiun, gap, kanal mati"] --> C
+    C["M2 Picking multi-model<br/>SeisBench: PhaseNet, EQTransformer, dst."] --> D
+    D["M3 Asosiasi event<br/>PyOcto + model kecepatan 1-D"] --> E
+    E{"Katalog referensi<br/>tersedia?"}
+    E -- ya --> F["M4a Kalibrasi delay stasiun<br/>dan validasi terhadap katalog"]
+    E -- tidak --> G["M4b Mode tanpa referensi<br/>(delay nol atau kalibrasi mandiri) - USULAN"]
+    F --> H
+    G --> H
+    H["M5 Konsensus lintas model<br/>+ kontrol shuffle (asosiasi palsu)"] --> I
+    I["Tier event: A / B_consensus / B_single / C_weak"] --> J
+    J["M6 Blind review manual<br/>sampling gather, skor"] --> K
+    K["M7 Run penuh + freeze id<br/>checkpoint, hash konfigurasi"] --> L
+    L{"Relokasi?"}
+    L -- ya --> M["M8 Relokasi hypoDD / SVD"]
+    L -- tidak --> N
+    M --> N["M9 Magnitudo dan katalog final"]
+    N --> O["M10 Analisis dan figur<br/>modul opsional per wilayah"]
+    O --> P["OUTPUT: katalog, tabel QC, figur, log run"]

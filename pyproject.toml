@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "seisnexus"
+version = "0.0.1"
+description = "Integrated framework for automated continuous seismic waveform processing and quality-controlled earthquake catalog generation"
+requires-python = ">=3.9"
+dependencies = ["pyyaml"]
+
+[project.optional-dependencies]
+pipeline = ["seisbench==0.12.6", "pyocto==0.2.0", "pyrocko", "obspy", "numpy", "scipy", "pandas", "pyarrow", "pyproj", "matplotlib"]
+geo = ["geopandas", "shapely", "rasterio"]
+test = ["pytest"]
+
+[tool.setuptools]
+packages = ["seisnexus"]
