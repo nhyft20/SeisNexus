@@ -24,7 +24,7 @@ velocity_model:                   # depth = top of a constant-velocity layer (km
   depth: [0, 5, 10, 20, 30, 60]
   vp: [5.6, 5.8, 6.2, 6.8, 7.8, 8.0]
   vs: [3.2, 3.4, 3.6, 3.9, 4.5, 4.7]
-picking:
+picking:                          # pilot (test/control window) models
   models: [[PhaseNet, instance], [PhaseNet, stead], [EQTransformer, original], [EQTransformer, instance]]
   p_threshold: 0.15               # low on purpose: association and tiers do the filtering
   s_threshold: 0.15
@@ -52,18 +52,42 @@ tiers:
   max_rms_s: 0.6
   max_azgap_deg: 250
   min_mean_prob: 0.3
-consensus:                        # stage 04 defaults still to be copied from XN2006
-  min_models: null
-  tol_s: null
-  dh_km: null
-calibration:
-  min_picks: 15                   # a delay is usable only with this many picks ...
-  min_windows: 2                  # ... in at least this many calibration windows
-  windows: []                     # list of [start, end]
+calibration:                      # station delays, estimated on days other than the test day
+  n_calib_days: 5
+  delay_search_s: [-2.0, 4.0]
+  delay_refine_halfwidth_s: [1.2, 0.8]
+  delay_min_prob: 0.30
+  delay_min_n: 8
+  delay_scope: per_model          # per_model | pooled
+  delay_mode: absolute            # absolute | relative
+  glitch_rail: 8386560            # 2**23 - 2048 for 24-bit digitisers; adjust to your ADC
+  glitch_pad_s: 0.05
+consensus:                        # pilot windows
+  tol_s: 2.5
+  dh_km: 15.0
+  min_models: 3
+shuffle:
+  n: 3
+  min_shift_s: 60.0
+  models: null                    # null = reference model only
+review:
+  n: {B_consensus: 12, A_catalog: 4, C_weak: 4}
+  pre_s: 5.0
+  post_s: 30.0
+  band: [2.0, 20.0]
+full_run:
+  models: [[PhaseNet, instance], [EQTransformer, original]]
+  consensus_min_models: 2         # the full run overrides the pilot value
+  delay_min_picks: 15             # frozen delay usable only with >= this many picks ...
+  delay_min_windows: 2            # ... in >= this many calibration windows
+  margin_s: 3600.0                # pick margin around each UTC day
+relocation:                       # optional
+  method: null                    # null | hypodd
+  windows: {}                     # name -> [start, end]
 station_qc:
   exclude_stations: []            # e.g. ["XX.ABC"]
   min_prob: {}                    # per-station probability floor, e.g. {"XX.ABC": 0.4}
-  time_corrections: {}            # station -> [[start, end, drop|shift, seconds], ...]
+  time_corrections: {}            # station -> [[start, end, drop|shift, seconds, phase|null], ...]
 runtime:
   device: auto                    # auto | cpu | cuda
   seed: 0

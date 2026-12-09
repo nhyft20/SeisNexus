@@ -15,6 +15,7 @@ import yaml
 
 WAVEFORM_SOURCES = ("local", "fdsn", "local_then_fdsn")
 CORRECTION_ACTIONS = ("drop", "shift")
+CORRECTION_PHASES = (None, "P", "S")
 
 DEFAULTS = {
     "project": {"name": "unnamed", "description": ""},
@@ -30,7 +31,11 @@ DEFAULTS = {
     "validation": {},
     "tiers": {},
     "consensus": {},
-    "calibration": {"windows": []},
+    "calibration": {},
+    "shuffle": {},
+    "review": {},
+    "full_run": {},
+    "relocation": {"method": None, "windows": {}},
     "station_qc": {"exclude_stations": [], "min_prob": {}, "time_corrections": {}},
     "runtime": {"device": "auto", "seed": 0},
 }
@@ -74,8 +79,18 @@ def validate(cfg: dict) -> list[str]:
                 errs.append("velocity_model needs vp > vs > 0")
     for sta, rules in (cfg["station_qc"].get("time_corrections") or {}).items():
         for r in rules:
-            if len(r) != 4 or r[2] not in CORRECTION_ACTIONS:
-                errs.append(f"station_qc.time_corrections[{sta}]: each rule is [start, end, drop|shift, seconds]")
+            if len(r) != 5 or r[2] not in CORRECTION_ACTIONS or r[4] not in CORRECTION_PHASES:
+                errs.append(f"station_qc.time_corrections[{sta}]: each rule is [start, end, drop|shift, seconds, P|S|null]")
+    names = {tuple(m) for m in models}
+    fr = cfg["full_run"].get("models") or []
+    if any(tuple(m) not in names for m in fr):
+        errs.append("full_run.models must be a subset of picking.models")
+    cmin = cfg["consensus"].get("min_models")
+    if cmin is not None and cmin > len(models):
+        errs.append("consensus.min_models is larger than the number of picking.models")
+    fmin = cfg["full_run"].get("consensus_min_models")
+    if fmin is not None and fr and fmin > len(fr):
+        errs.append("full_run.consensus_min_models is larger than the number of full_run.models")
     return errs
 
 

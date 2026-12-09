@@ -28,3 +28,19 @@ def test_hash_changes_with_parameters():
 def test_invalid_config_is_rejected():
     with pytest.raises(ValueError):
         load_config(CFG_DIR / "template.yaml", overrides={"velocity_model": {"vp": [5.0], "vs": [6.0], "depth": [0]}})
+
+
+def test_yogya_values_match_released_scripts():
+    cfg = load_config(CFG_DIR / "yogya2006.yaml")
+    assert (cfg["time"]["start"], cfg["time"]["end"]) == ("2006-05-31", "2006-08-30")
+    assert cfg["consensus"] == {"tol_s": 2.5, "dh_km": 15.0, "min_models": 3}
+    assert cfg["full_run"]["consensus_min_models"] == 2 and len(cfg["full_run"]["models"]) == 2
+    assert len(cfg["station_qc"]["time_corrections"]["XN.NGL"]) == 3
+
+
+def test_bad_correction_rule_and_model_subset_are_rejected():
+    bad = {"station_qc": {"time_corrections": {"XX.A": [["a", "b", "shift", 1.0]]}}}
+    with pytest.raises(ValueError):
+        load_config(CFG_DIR / "template.yaml", overrides=bad)
+    with pytest.raises(ValueError):
+        load_config(CFG_DIR / "template.yaml", overrides={"full_run": {"models": [["PhaseNet", "other"]]}})
